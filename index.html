@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChessCraft — Play Chess vs AI</title>
+  <link rel="icon" href="pieces/wN.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" id="brandLink" title="ChessCraft Home">
+        <img src="pieces/wN.svg" alt="" class="brand-piece" />
+        <span>Chess<span class="brand-accent">Craft</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-nav="play">Play</button>
+        <button class="nav-link" data-nav="puzzles">Puzzles</button>
+        <button class="nav-link" data-nav="learn">Learn</button>
+        <button class="nav-link" data-nav="watch">Watch</button>
+      </nav>
+      <div class="topbar-right">
+        <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <div class="user-chip"><span class="avatar avatar-you">Y</span><span class="user-name">Guest</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main play area -->
+  <main class="app" id="app">
+    <section class="play-column">
+      <!-- Opponent (AI) bar -->
+      <div class="player-bar opponent-bar" id="topPlayer">
+        <div class="player-info">
+          <div class="avatar avatar-ai" id="aiAvatar"><span id="aiAvatarLetter">C</span></div>
+          <div class="player-meta">
+            <div class="player-name-row">
+              <span class="player-name" id="aiName">ChessCraft AI</span>
+              <span class="level-badge" id="aiLevelBadge">Club · 1400</span>
+            </div>
+            <div class="captured" id="aiCaptured"></div>
+          </div>
+        </div>
+        <div class="clock" id="aiClock">∞</div>
+      </div>
+
+      <!-- Board + eval bar -->
+      <div class="board-area">
+        <div class="eval-wrap" title="Position evaluation">
+          <div class="eval-bar" id="evalBar">
+            <div class="eval-white" id="evalWhite" style="height:50%"></div>
+            <div class="eval-score" id="evalScore">0.0</div>
+          </div>
+        </div>
+        <div class="board-shell">
+          <div class="board theme-green" id="board" role="grid" aria-label="Chess board"></div>
+          <div class="board-overlay hidden" id="boardOverlay"></div>
+          <div class="thinking-badge hidden" id="thinkingBadge"><span class="spinner"></span> Thinking…</div>
+        </div>
+      </div>
+
+      <!-- Player bar -->
+      <div class="player-bar self-bar" id="bottomPlayer">
+        <div class="player-info">
+          <div class="avatar avatar-you">Y</div>
+          <div class="player-meta">
+            <div class="player-name-row">
+              <span class="player-name">You</span>
+              <span class="material-adv" id="youMaterial"></span>
+            </div>
+            <div class="captured" id="youCaptured"></div>
+          </div>
+        </div>
+        <div class="clock" id="youClock">∞</div>
+      </div>
+    </section>
+
+    <!-- Right sidebar -->
+    <aside class="side-panel">
+      <div class="panel-header">
+        <div>
+          <h1>Play vs Computer</h1>
+          <p class="panel-subtitle" id="gameSubtitle">Club · Unlimited</p>
+        </div>
+        <span class="live-dot" id="liveDot" title="Game in progress"></span>
+      </div>
+
+      <!-- Move history -->
+      <div class="moves-card">
+        <div class="moves-controls">
+          <button class="nav-arrow" id="firstMove" title="First move">|◀</button>
+          <button class="nav-arrow" id="prevMove" title="Previous move">◀</button>
+          <button class="nav-arrow" id="nextMove" title="Next move">▶</button>
+          <button class="nav-arrow" id="lastMove" title="Latest move">▶|</button>
+          <span class="moves-label" id="movesLabel">Moves</span>
+        </div>
+        <div class="moves-columns">
+          <span>#</span><span>White</span><span>Black</span>
+        </div>
+        <div class="moves-list" id="movesList">
+          <div class="empty-moves">Make your first move to start the game</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-card">
+        <div class="control-grid">
+          <button class="ctrl-btn primary" id="newGameBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            New Game
+          </button>
+          <button class="ctrl-btn" id="flipBtn" title="Flip board">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            Flip
+          </button>
+          <button class="ctrl-btn" id="hintBtn" title="Show a hint">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+            Hint
+          </button>
+          <button class="ctrl-btn" id="undoBtn" title="Take back move">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/></svg>
+            Undo
+          </button>
+          <button class="ctrl-btn" id="soundBtn" title="Toggle sounds">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path id="soundWaves" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+            <span id="soundLabel">Sound On</span>
+          </button>
+          <button class="ctrl-btn danger" id="resignBtn" title="Resign game">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4M4 4l16 16"/></svg>
+            Resign
+          </button>
+        </div>
+      </div>
+
+      <!-- Theme + quick level -->
+      <div class="prefs-card">
+        <div class="pref-row">
+          <span class="pref-label">Board theme</span>
+          <div class="theme-swatches" id="themeSwatches">
+            <button class="swatch theme-green active" data-theme="green" title="Green"></button>
+            <button class="swatch theme-blue" data-theme="blue" title="Blue"></button>
+            <button class="swatch theme-walnut" data-theme="walnut" title="Walnut"></button>
+            <button class="swatch theme-marble" data-theme="marble" title="Marble"></button>
+          </div>
+        </div>
+        <div class="pref-row">
+          <span class="pref-label">AI Level</span>
+          <select class="select" id="quickLevel">
+            <option value="beginner">Beginner (~400)</option>
+            <option value="casual">Casual (~900)</option>
+            <option value="club" selected>Club (~1400)</option>
+            <option value="expert">Expert (~1900)</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- New game modal -->
+  <div class="modal-backdrop hidden" id="newGameModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="newGameTitle">
+      <div class="modal-head">
+        <h2 id="newGameTitle">New Game</h2>
+        <button class="modal-close" data-close="newGameModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Select AI Difficulty</label>
+          <div class="option-grid levels" id="levelOptions">
+            <button class="option-card" data-level="beginner"><span class="opt-icon">🌱</span><span class="opt-title">Beginner</span><span class="opt-sub">~400 Elo</span></button>
+            <button class="option-card" data-level="casual"><span class="opt-icon">🙂</span><span class="opt-title">Casual</span><span class="opt-sub">~900 Elo</span></button>
+            <button class="option-card selected" data-level="club"><span class="opt-icon">♟️</span><span class="opt-title">Club</span><span class="opt-sub">~1400 Elo</span></button>
+            <button class="option-card" data-level="expert"><span class="opt-icon">🔥</span><span class="opt-title">Expert</span><span class="opt-sub">~1900 Elo</span></button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Play as</label>
+            <div class="segmented" id="colorOptions">
+              <button class="seg-btn selected" data-color="white">White</button>
+              <button class="seg-btn" data-color="random">Random</button>
+              <button class="seg-btn" data-color="black">Black</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Time Control</label>
+            <select class="select" id="timeSelect">
+              <option value="0">Unlimited</option>
+              <option value="180+2">3 min + 2 sec</option>
+              <option value="300+3">5 min + 3 sec</option>
+              <option value="600+0">10 min</option>
+              <option value="900+10">15 min + 10 sec</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="newGameModal">Cancel</button>
+        <button class="btn btn-green" id="startGameBtn">Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Promotion modal -->
+  <div class="modal-backdrop hidden" id="promoModal">
+    <div class="modal promo-modal" role="dialog" aria-modal="true" aria-label="Choose promotion piece">
+      <div class="modal-head"><h2>Promote Pawn</h2></div>
+      <div class="promo-choices" id="promoChoices"></div>
+    </div>
+  </div>
+
+  <!-- Game over modal -->
+  <div class="modal-backdrop hidden" id="gameOverModal">
+    <div class="modal result-modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <h2 id="resultTitle">You Won!</h2>
+      <p id="resultSubtitle">Checkmate</p>
+      <div class="result-score" id="resultScore">1 - 0</div>
+      <div class="result-actions">
+        <button class="btn btn-green" id="rematchBtn">Rematch</button>
+        <button class="btn btn-ghost" id="reviewBtn">Review Game</button>
+        <button class="btn btn-ghost" id="resultNewBtn">New Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resign confirm modal -->
+  <div class="modal-backdrop hidden" id="resignModal">
+    <div class="modal small-modal" role="dialog" aria-modal="true">
+      <div class="modal-head"><h2>Resign Game?</h2><button class="modal-close" data-close="resignModal" aria-label="Close">×</button></div>
+      <div class="modal-body"><p class="muted">Are you sure you want to resign this game?</p></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="resignModal">Cancel</button>
+        <button class="btn btn-red" id="confirmResignBtn">Resign</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal small-modal" role="dialog" aria-modal="true">
+      <div class="modal-head"><h2>Settings</h2><button class="modal-close" data-close="settingsModal" aria-label="Close">×</button></div>
+      <div class="modal-body settings-body">
+        <label class="toggle-row"><span>Sound effects</span><input type="checkbox" id="settingSound" checked /></label>
+        <label class="toggle-row"><span>Show coordinates</span><input type="checkbox" id="settingCoords" checked /></label>
+        <label class="toggle-row"><span>Show evaluation bar</span><input type="checkbox" id="settingEval" checked /></label>
+        <label class="toggle-row"><span>Highlight legal moves</span><input type="checkbox" id="settingLegal" checked /></label>
+      </div>
+      <div class="modal-foot"><button class="btn btn-green" data-close="settingsModal">Done</button></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="engine.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
